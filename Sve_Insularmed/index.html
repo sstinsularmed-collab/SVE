@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVE Insularmed | Sistema de Vigilancia Epidemiológica Ocupacional</title>
+  <!-- Librerías CDN con respaldo automático para garantizar disponibilidad en vista previa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';"></script>
+  <style>
+    :root {
+      /* Paleta Institucional Exclusiva Insularmed */
+      --azul-primario: #0B5394;
+      --azul-oscuro: #073763;
+      --azul-claro: #E8F1FA;
+      --rojo-alerta: #C62828;
+      --rojo-claro: #FFEBEE;
+      --verde-apto: #2E7D32;
+      --verde-claro: #E8F5E9;
+      --amarillo-prev: #F9A825;
+      --amarillo-oscuro: #B26A00;
+      --amarillo-claro: #FFF8E1;
+      --gris-fondo: #F4F6F9;
+      --gris-borde: #D1D9E6;
+      --gris-texto: #4A5568;
+      --gris-oscuro: #1E293B;
+      --blanco: #FFFFFF;
+      --sombra: 0 2px 10px rgba(11, 83, 148, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--gris-fondo);
+      color: var(--gris-oscuro);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================================
+       ENCABEZADO CORPORATIVO INSULARMED
+       ===================================================================== */
+    header.app-header {
+      background: var(--blanco);
+      border-bottom: 4px solid var(--azul-primario);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--sombra);
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-wrapper {
+      height: 58px;
+      min-width: 58px;
+      max-width: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-wrapper img {
+      max-height: 58px;
+      max-width: 190px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .logo-fallback {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px;
+      border: 2px solid var(--azul-primario);
+      border-radius: 8px;
+      background: var(--azul-claro);
+      color: var(--azul-primario);
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.5px;
+    }
+
+    .logo-fallback span.cross {
+      background: var(--rojo-alerta);
+      color: var(--blanco);
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.2rem;
+      color: var(--azul-primario);
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-titles p {
+      font-size: 0.8rem;
+      color: var(--gris-texto);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* =====================================================================
+       BOTONES Y CONTROLES INTERACTIVOS
+       ===================================================================== */
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--azul-primario);
+      color: var(--blanco);
+    }
+    .btn-primary:hover { background: var(--azul-oscuro); }
+
+    .btn-success {
+      background: var(--verde-apto);
+      color: var(--blanco);
+    }
+    .btn-success:hover { filter: brightness(0.92); }
+
+    .btn-warning {
+      background: var(--amarillo-prev);
+      color: var(--gris-oscuro);
+    }
+    .btn-warning:hover { filter: brightness(0.95); }
+
+    .btn-danger {
+      background: var(--rojo-alerta);
+      color: var(--blanco);
+    }
+    .btn-danger:hover { filter: brightness(0.92); }
+
+    .btn-outline {
+      background: var(--blanco);
+      color: var(--azul-primario);
+      border: 1.5px solid var(--azul-primario);
+    }
+    .btn-outline:hover { background: var(--azul-claro); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* =====================================================================
+       NAVEGACIÓN POR PESTAÑAS
+       ===================================================================== */
+    nav.tabs-nav {
+      background: var(--azul-oscuro);
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.82);
+      border: none;
+      padding: 13px 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--blanco);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn.active {
+      color: var(--blanco);
+      background: var(--azul-primario);
+      border-bottom: 3px solid var(--amarillo-prev);
+    }
+
+    /* =====================================================================
+       CONTENEDOR Y TARJETAS
+       ===================================================================== */
+    main.container {
+      max-width: 1360px;
+      margin: 20px auto;
+      padding: 0 18px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--blanco);
+      border: 1px solid var(--gris-borde);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--sombra);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--gris-fondo);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 1.06rem;
+      color: var(--azul-primario);
+      font-weight: 700;
+    }
+
+    /* BARRA DE FILTROS DINÁMICOS */
+    .filters-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      background: var(--azul-claro);
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #C5D9ED;
+      margin-bottom: 20px;
+      align-items: end;
+    }
+
+    /* TARJETAS KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--blanco);
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 1px solid var(--gris-borde);
+      border-left: 5px solid var(--azul-primario);
+      box-shadow: var(--sombra);
+    }
+
+    .kpi-card.rojo { border-left-color: var(--rojo-alerta); }
+    .kpi-card.verde { border-left-color: var(--verde-apto); }
+    .kpi-card.amarillo { border-left-color: var(--amarillo-prev); }
+
+    .kpi-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--gris-texto);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      color: var(--gris-oscuro);
+    }
+
+    .kpi-sub {
+      font-size: 0.77rem;
+      color: var(--gris-texto);
+    }
+
+    /* GRÁFICOS GRID */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 20px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 285px;
+      width: 100%;
+    }
+
+    /* =====================================================================
+       FORMULARIOS Y VALIDACIÓN
+       ===================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--gris-oscuro);
+    }
+
+    label span.req {
+      color: var(--rojo-alerta);
+    }
+
+    input, select, textarea {
+      padding: 8px 11px;
+      border: 1px solid var(--gris-borde);
+      border-radius: 6px;
+      font-size: 0.87rem;
+      color: var(--gris-oscuro);
+      background: var(--blanco);
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--azul-primario);
+      box-shadow: 0 0 0 3px rgba(11, 83, 148, 0.12);
+    }
+
+    /* ALERTA LEGAL INPSASEL */
+    .inpsasel-alert-box {
+      background: var(--rojo-claro);
+      border: 1.5px solid var(--rojo-alerta);
+      color: var(--rojo-alerta);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 14px;
+      display: none;
+      font-size: 0.85rem;
+    }
+
+    .inpsasel-alert-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+    }
+
+    /* =====================================================================
+       TABLAS DE DATOS Y BADGES
+       ===================================================================== */
+    .table-responsive {
+      overflow-x: auto;
+      border: 1px solid var(--gris-borde);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: var(--blanco);
+    }
+
+    th {
+      background: var(--azul-primario);
+      color: var(--blanco);
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--gris-borde);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: #F8FAFC;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-verde { background: var(--verde-claro); color: var(--verde-apto); border: 1px solid #A5D6A7; }
+    .badge-amarillo { background: var(--amarillo-claro); color: var(--amarillo-oscuro); border: 1px solid #FFE082; }
+    .badge-rojo { background: var(--rojo-claro); color: var(--rojo-alerta); border: 1px solid #EF9A9A; }
+    .badge-azul { background: var(--azul-claro); color: var(--azul-primario); border: 1px solid #90CAF9; }
+
+    /* FÓRMULAS SST */
+    .formula-card {
+      background: var(--gris-fondo);
+      border: 1px solid var(--gris-borde);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .formula-code {
+      font-family: monospace;
+      background: var(--blanco);
+      padding: 6px 10px;
+      border-radius: 4px;
+      border-left: 3px solid var(--azul-primario);
+      font-size: 0.81rem;
+      margin: 7px 0;
+      color: var(--azul-oscuro);
+    }
+
+    /* =====================================================================
+       VISTA DE IMPRESIÓN OFICIAL EN TAMAÑO CARTA (LETTER)
+       ===================================================================== */
+    .print-sheet {
+      background: var(--blanco);
+      max-width: 8.5in;
+      min-height: 11in;
+      margin: 0 auto;
+      padding: 0.5in 0.6in;
+      border: 1px solid var(--gris-borde);
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .print-letterhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--azul-primario);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .print-letterhead .logo-wrapper {
+      height: 60px;
+    }
+
+    .print-meta {
+      text-align: right;
+      font-size: 0.79rem;
+      color: var(--gris-texto);
+    }
+
+    .print-meta strong {
+      color: var(--azul-primario);
+      font-size: 0.94rem;
+      display: block;
+    }
+
+    .print-section-title {
+      background: var(--azul-claro);
+      color: var(--azul-primario);
+      border-left: 4px solid var(--azul-primario);
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin: 15px 0 8px;
+      text-transform: uppercase;
+    }
+
+    .signatures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 46px;
+      text-align: center;
+    }
+
+    .signature-box {
+      border-top: 1.5px solid var(--gris-oscuro);
+      padding-top: 8px;
+      font-size: 0.8rem;
+    }
+
+    @page {
+      size: letter portrait;
+      margin: 0.45in;
+    }
+
+    @media print {
+      body {
+        background: var(--blanco);
+      }
+      header.app-header,
+      nav.tabs-nav,
+      .no-print,
+      .toast,
+      .modal-overlay {
+        display: none !important;
+      }
+      main.container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #panel-reporte {
+        display: block !important;
+      }
+      .print-sheet {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+      th {
+        background-color: #0B5394 !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-section-title {
+        background-color: #E8F1FA !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* =====================================================================
+       MODAL DE CONFIRMACIÓN PERSONALIZADO Y NOTIFICACIONES TOAST
+       ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 16px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--blanco);
+      border-radius: 10px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      border-top: 5px solid var(--azul-primario);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-card h3 {
+      color: var(--azul-primario);
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+
+    .modal-card p {
+      font-size: 0.88rem;
+      color: var(--gris-texto);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--azul-oscuro);
+      color: var(--blanco);
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .signatures-grid { grid-template-columns: 1fr; gap: 30px; }
+      header.app-header { padding: 12px 16px; }
+      nav.tabs-nav { padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO CORPORATIVO PRINCIPAL -->
+  <header class="app-header">
+    <div class="brand-container">
+      <div class="logo-wrapper">
+        <img id="mainLogo" src="logo_insularmed.png" alt="Logo Insularmed" />
+        <div id="mainLogoFallback" class="logo-fallback">
+          <span class="cross">+</span> INSULARMED
+        </div>
+      </div>
+      <div class="brand-titles">
+        <h1>Sistema de Vigilancia Epidemiológica Ocupacional (SVE)</h1>
+        <p>Unidad de Salud Ocupacional y Seguridad Industrial • LOPCYMAT / INPSASEL NT-01-2008 &amp; NT-02-2008</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-warning" onclick="cargarDatosDemo(true)">⚡ Cargar Datos Demo (15)</button>
+      <button class="btn btn-success" onclick="exportarExcel()">📊 Exportar Excel (.xlsx)</button>
+      <button class="btn btn-outline" onclick="exportarJSON()">💾 Respaldo JSON</button>
+      <label class="btn btn-outline" style="margin:0;">
+        📂 Importar JSON
+        <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importarJSON(event)" />
+      </label>
+    </div>
+  </header>
+
+  <!-- PESTAÑAS DE NAVEGACIÓN -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-tab="panel-dashboard" onclick="cambiarTab('panel-dashboard', this)">
+      1. Panel Estadístico (Dashboard)
+    </button>
+    <button class="tab-btn" data-tab="panel-registro" onclick="cambiarTab('panel-registro', this)">
+      2. Registro de Morbilidad y Atención
+    </button>
+    <button class="tab-btn" data-tab="panel-indicadores" onclick="cambiarTab('panel-indicadores', this)">
+      3. Indicadores Reactivos y Proactivos
+    </button>
+    <button class="tab-btn" data-tab="panel-reporte" onclick="cambiarTab('panel-reporte', this)">
+      4. Informe Epidemiológico Oficial (Carta)
+    </button>
+    <button class="tab-btn" data-tab="panel-config" onclick="cambiarTab('panel-config', this)">
+      ⚙️ Sincronización Google Sheets
+    </button>
+  </nav>
+
+  <main class="container">
+
+    <!-- =========================================================
+         MÓDULO 1: DASHBOARD EPIDEMIOLÓGICO
+         ========================================================= -->
+    <section id="panel-dashboard" class="tab-panel active">
+      <!-- Filtros Dinámicos -->
+      <div class="filters-bar">
+        <div class="form-group">
+          <label>Empresa Cliente</label>
+          <select id="filtroEmpresa" onchange="actualizarTodo()">
+            <option value="">Todas las empresas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Departamento / Área</label>
+          <select id="filtroDepto" onchange="actualizarTodo()">
+            <option value="">Todos los departamentos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha Desde</label>
+          <input type="date" id="filtroDesde" onchange="actualizarTodo()" />
+        </div>
+        <div class="form-group">
+          <label>Fecha Hasta</label>
+          <input type="date" id="filtroHasta" onchange="actualizarTodo()" />
+        </div>
+        <div class="form-group">
+          <button class="btn btn-outline" onclick="limpiarFiltros()">Limpiar Filtros</button>
+        </div>
+      </div>
+
+      <!-- Tarjetas KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Trabajadores Evaluados</div>
+          <div class="kpi-value" id="kpiTotalEval">0</div>
+          <div class="kpi-sub" id="kpiTrabajadoresUnicos">0 trabajadores únicos registrados</div>
+        </div>
+        <div class="kpi-card amarillo">
+          <div class="kpi-title">Tasa de Morbilidad General</div>
+          <div class="kpi-value" id="kpiTasaMorbilidad">0.0%</div>
+          <div class="kpi-sub" id="kpiCasosPatologia">0 casos con diagnóstico clínico</div>
+        </div>
+        <div class="kpi-card rojo">
+          <div class="kpi-title">Accidentes de Trabajo (AT)</div>
+          <div class="kpi-value" id="kpiAccidentes">0</div>
+          <div class="kpi-sub">Declaración obligatoria NT-02-2008</div>
+        </div>
+        <div class="kpi-card rojo">
+          <div class="kpi-title">Enf. Ocupacionales (EO)</div>
+          <div class="kpi-value" id="kpiEnfOcupacional">0</div>
+          <div class="kpi-sub">En estudio / investigación NT-02-2008</div>
+        </div>
+        <div class="kpi-card verde">
+          <div class="kpi-title">Absentismo Laboral</div>
+          <div class="kpi-value" id="kpiAbsentismo">0.00%</div>
+          <div class="kpi-sub" id="kpiDiasReposo">0 días de reposo médico otorgados</div>
+        </div>
+      </div>
+
+      <!-- Gráficos Interactivos (Chart.js) -->
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Morbilidad por Sistema Afectado (Clasificación CIE-10)</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartCie10"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Distribución por Grupo Etario y Sexo</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartEdadSexo"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Comparativa por Tipo de Evaluación Médica</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartTipoEval"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Tendencia Mensual de Días de Reposo / Absentismo</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartTendencia"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MÓDULO 2: REGISTRO DE MORBILIDAD Y ATENCIÓN MÉDICA
+         ========================================================= -->
+    <section id="panel-registro" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 id="formTitulo">Nuevo Registro de Vigilancia Epidemiológica y Consulta Ocupacional</h2>
+          <button class="btn btn-outline btn-sm" onclick="resetearFormulario()">Cancelar / Limpiar Formulario</button>
+        </div>
+
+        <form id="formRegistro" onsubmit="guardarRegistro(event)">
+          <input type="hidden" id="editId" value="" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Fecha de Atención <span class="req">*</span></label>
+              <input type="date" id="fecha" required />
+            </div>
+
+            <div class="form-group">
+              <label>Empresa Cliente <span class="req">*</span></label>
+              <input type="text" id="empresa" list="listaEmpresas" placeholder="Ej. Hotel Margarita Village" required />
+              <datalist id="listaEmpresas">
+                <option value="Hotel Margarita Village">
+                <option value="Hotel Ikin Margarita">
+                <option value="Sundance AirLines">
+                <option value="Maitana Garden">
+                <option value="L&L Tours">
+                <option value="Insularmed C.A.">
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label>Cédula de Identidad <span class="req">*</span></label>
+              <input type="text" id="cedula" placeholder="Ej. V-18456321" required />
+            </div>
+
+            <div class="form-group">
+              <label>Nombre y Apellido <span class="req">*</span></label>
+              <input type="text" id="nombre" placeholder="Ej. Carlos Mendoza" required />
+            </div>
+
+            <div class="form-group">
+              <label>Edad (Años) <span class="req">*</span></label>
+              <input type="number" id="edad" min="16" max="90" placeholder="Ej. 34" required />
+            </div>
+
+            <div class="form-group">
+              <label>Sexo <span class="req">*</span></label>
+              <select id="sexo" required>
+                <option value="">Seleccione...</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Cargo / Puesto de Trabajo <span class="req">*</span></label>
+              <input type="text" id="cargo" placeholder="Ej. Camarera / Técnico de Mantenimiento" required />
+            </div>
+
+            <div class="form-group">
+              <label>Departamento / Área <span class="req">*</span></label>
+              <input type="text" id="departamento" placeholder="Ej. Ama de Llaves / Operaciones" required />
+            </div>
+
+            <div class="form-group">
+              <label>Antigüedad en el Puesto <span class="req">*</span></label>
+              <input type="text" id="antiguedad" placeholder="Ej. 2 años, 4 meses" required />
+            </div>
+
+            <div class="form-group">
+              <label>Tipo de Evaluación <span class="req">*</span></label>
+              <select id="tipoEvaluacion" required>
+                <option value="Pre-empleo">Pre-empleo</option>
+                <option value="Periódica">Periódica</option>
+                <option value="Pre-vacacional">Pre-vacacional</option>
+                <option value="Post-vacacional">Post-vacacional</option>
+                <option value="Post-empleo (Egreso)">Post-empleo (Egreso)</option>
+                <option value="Reintegro">Reintegro</option>
+                <option value="Atención Médica Primaria / Morbilidad común">Atención Médica Primaria / Morbilidad común</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Categoría Diagnóstica CIE-10 <span class="req">*</span></label>
+              <select id="categoriaCie10" required>
+                <option value="Sano / Sin Patología Aparente (Z00)">Sano / Sin Patología Aparente (Z00)</option>
+                <option value="Trastornos Musculoesqueléticos (M00-M99)">Trastornos Musculoesqueléticos (M00-M99)</option>
+                <option value="Sistema Respiratorio (J00-J99)">Sistema Respiratorio (J00-J99)</option>
+                <option value="Sistema Cardiovascular (I00-I99)">Sistema Cardiovascular (I00-I99)</option>
+                <option value="Dermatológicos (L00-L99)">Dermatológicos (L00-L99)</option>
+                <option value="Salud Mental / Psicosocial (F00-F99)">Salud Mental / Psicosocial (F00-F99)</option>
+                <option value="Auditivos / Oído (H60-H95)">Auditivos / Oído (H60-H95)</option>
+                <option value="Visuales / Ojo (H00-H59)">Visuales / Ojo (H00-H59)</option>
+                <option value="Gastrointestinales (K00-K93)">Gastrointestinales (K00-K93)</option>
+                <option value="Traumatismos / Lesiones Externas (S00-T98)">Traumatismos / Lesiones Externas (S00-T98)</option>
+                <option value="Otros Diagnósticos CIE-10">Otros Diagnósticos CIE-10</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Diagnóstico Clínico Específico <span class="req">*</span></label>
+              <input type="text" id="diagnosticoDetalle" placeholder="Ej. Lumbalgia mecánica (M54.5)" required />
+            </div>
+
+            <div class="form-group">
+              <label>Clasificación Epidemiológica <span class="req">*</span></label>
+              <select id="clasificacion" onchange="verificarAlertaInpsasel()" required>
+                <option value="Patología Común / Control Sano">Patología Común / Control Sano</option>
+                <option value="Presunta Enfermedad Ocupacional">Presunta Enfermedad Ocupacional (EO)</option>
+                <option value="Accidente de Trabajo">Accidente de Trabajo (AT)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Condición de Aptitud Médica <span class="req">*</span></label>
+              <select id="aptitud" required>
+                <option value="Apto">Apto</option>
+                <option value="Apto con restricciones">Apto con restricciones</option>
+                <option value="No Apto">No Apto</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Días de Reposo Médico Otorgados <span class="req">*</span></label>
+              <input type="number" id="diasReposo" min="0" max="365" value="0" required />
+            </div>
+
+            <div class="form-group" id="grupoEstadoInpsasel" style="display:none;">
+              <label>Estatus Notificación INPSASEL (NT-02-2008)</label>
+              <select id="estatusInpsasel">
+                <option value="No Aplica">No Aplica</option>
+                <option value="Notificación Inmediata (60 min) Realizada">Notificación Inmediata (60 min) Realizada</option>
+                <option value="Declaración Formal (24 horas) Realizada">Declaración Formal (24 horas) Realizada</option>
+                <option value="Pendiente por Declarar (URGENTE)">Pendiente por Declarar (URGENTE)</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Observaciones Médicas / Restricciones Laborales / Recomendaciones Ergonómicas</label>
+              <textarea id="observaciones" rows="2" placeholder="Indique restricciones específicas (ej. evitar manipulación manual de cargas > 10 kg), seguimiento epidemiológico o conducta médica..."></textarea>
+            </div>
+          </div>
+
+          <!-- Alerta Normativa Automática -->
+          <div id="alertaInpsasel" class="inpsasel-alert-box">
+            <strong>⚠️ ALERTA OBLIGATORIA INPSASEL (Art. 73 LOPCYMAT / NT-02-2008):</strong>
+            <span id="textoAlertaInpsasel"></span>
+          </div>
+
+          <div style="margin-top: 18px; display: flex; gap: 10px; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">💾 Guardar Registro Clínico</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabla de Registros -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Base de Datos de Vigilancia Epidemiológica (<span id="contadorTabla">0</span> registros)</h2>
+          <input type="text" id="buscadorTabla" placeholder="🔍 Buscar por cédula, nombre, empresa o diagnóstico..." style="width: 320px; max-width: 100%;" oninput="renderizarTabla()" />
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Empresa</th>
+                <th>Trabajador / C.I.</th>
+                <th>Edad/Sexo</th>
+                <th>Cargo / Área</th>
+                <th>Evaluación</th>
+                <th>Categoría CIE-10 / Diagnóstico</th>
+                <th>Clasificación</th>
+                <th>Aptitud</th>
+                <th>Reposo</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRegistros"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MÓDULO 3: INDICADORES REACTIVOS Y PROACTIVOS
+         ========================================================= -->
+    <section id="panel-indicadores" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Cálculo de Indicadores de Gestión de Seguridad y Salud en el Trabajo (COVENIN 474 / NT-01-2008)</h2>
+        </div>
+
+        <div class="filters-bar" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div class="form-group">
+            <label>Total Horas-Hombre Trabajadas (HHT) en el Período <span class="req">*</span></label>
+            <input type="number" id="inputHHT" value="48000" min="1" oninput="calcularIndicadoresSST()" />
+          </div>
+          <div class="form-group">
+            <label>Promedio de Trabajadores Expuestos (Nómina)</label>
+            <input type="number" id="inputNomina" value="100" min="1" oninput="calcularIndicadoresSST()" />
+          </div>
+          <div class="form-group">
+            <label>Días Laborables del Período (Ej. 66 Trimestral)</label>
+            <input type="number" id="inputDiasPeriodo" value="66" min="1" oninput="calcularIndicadoresSST()" />
+          </div>
+          <div class="form-group">
+            <label>Actividades Preventivas Ejecutadas (Proactivos)</label>
+            <input type="number" id="inputActEjecutadas" value="18" min="0" oninput="calcularIndicadoresSST()" />
+          </div>
+          <div class="form-group">
+            <label>Actividades Preventivas Programadas (PSST)</label>
+            <input type="number" id="inputActProgramadas" value="20" min="1" oninput="calcularIndicadoresSST()" />
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card rojo">
+            <div class="kpi-title">Índice de Frecuencia Bruta (IFB)</div>
+            <div class="kpi-value" id="valIFB">0.00</div>
+            <div class="kpi-sub">Lesiones totales por cada 1.000.000 HHT</div>
+          </div>
+
+          <div class="kpi-card rojo">
+            <div class="kpi-title">Índice de Frecuencia Neta (IFN)</div>
+            <div class="kpi-value" id="valIFN">0.00</div>
+            <div class="kpi-sub">Accidentes con tiempo perdido / 1.000.000 HHT</div>
+          </div>
+
+          <div class="kpi-card amarillo">
+            <div class="kpi-title">Índice de Severidad (IS)</div>
+            <div class="kpi-value" id="valIS">0.00</div>
+            <div class="kpi-sub">Días perdidos por AT por cada 1.000.000 HHT</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-title">Índice de Absentismo Médico</div>
+            <div class="kpi-value" id="valIA">0.00%</div>
+            <div class="kpi-sub">Horas perdidas por reposo / HHT totales</div>
+          </div>
+
+          <div class="kpi-card verde">
+            <div class="kpi-title">Cumplimiento PSST (Proactivo)</div>
+            <div class="kpi-value" id="valProactivo">90.0%</div>
+            <div class="kpi-sub">Ejecución Programa Seguridad y Salud (NT-01-2008)</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="formula-card">
+            <strong>Fórmulas Normativas Aplicadas:</strong>
+            <div class="formula-code">IFB = (N° Total Accidentes × 1.000.000) / HHT</div>
+            <div class="formula-code">IFN = (N° Accidentes con Reposo × 1.000.000) / HHT</div>
+            <div class="formula-code">IS = (Días Perdidos por AT × 1.000.000) / HHT</div>
+            <div class="formula-code">IA (%) = ((Total Días Reposo × 8h) / HHT) × 100</div>
+          </div>
+          <div class="formula-card">
+            <strong>Notas Técnicas de Vigilancia (Art. 34 Reglamento LOPCYMAT):</strong>
+            <p style="font-size: 0.82rem; color: var(--gris-texto); margin-top: 8px;">
+              El Servicio de Seguridad y Salud en el Trabajo (SSST) debe mantener un sistema de vigilancia epidemiológica de accidentes de trabajo y enfermedades ocupacionales que permita identificar causas, factores de riesgo asociados y evaluar la efectividad de las medidas preventivas ante el Comité de Seguridad y Salud Laboral (CSSL) e INPSASEL.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MÓDULO 4: INFORME EPIDEMIOLÓGICO OFICIAL IMPRIMIBLE (LETTER)
+         ========================================================= -->
+    <section id="panel-reporte" class="tab-panel">
+      <div class="card no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; flex: 1;">
+          <div class="form-group" style="min-width: 210px;">
+            <label>Período del Informe</label>
+            <select id="selectPeriodoReporte" onchange="actualizarReporteImprimible()">
+              <option value="INFORME EPIDEMIOLÓGICO TRIMESTRAL">Informe Trimestral</option>
+              <option value="INFORME EPIDEMIOLÓGICO MENSUAL">Informe Mensual</option>
+              <option value="INFORME EPIDEMIOLÓGICO ANUAL">Informe Anual</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width: 240px;">
+            <label>Médico Ocupacional (INPSASEL)</label>
+            <input type="text" id="inputMedicoNombre" value="Dr(a). Médico Especialista en Salud Ocupacional" oninput="actualizarReporteImprimible()" />
+          </div>
+          <div class="form-group" style="min-width: 240px;">
+            <label>Coordinador SST</label>
+            <input type="text" id="inputCoordNombre" value="Lcdo. Esp. Emiluis R. Lárez Suárez" oninput="actualizarReporteImprimible()" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Guardar PDF (Carta)</button>
+      </div>
+
+      <!-- HOJA TAMAÑO CARTA -->
+      <div class="print-sheet" id="hojaImpresion">
+        <div class="print-letterhead">
+          <div class="brand-container">
+            <div class="logo-wrapper">
+              <img id="printLogo" src="logo_insularmed.png" alt="Logo Insularmed" />
+              <div id="printLogoFallback" class="logo-fallback">
+                <span class="cross">+</span> INSULARMED
+              </div>
+            </div>
+            <div>
+              <h2 style="color:var(--azul-primario); font-size:1.08rem;">INSULARMED, C.A.</h2>
+              <p style="font-size:0.78rem; color:var(--gris-texto);">Unidad de Salud Ocupacional y Seguridad Industrial</p>
+              <p style="font-size:0.74rem; color:var(--gris-texto);">Isla de Margarita, Edo. Nueva Esparta • Venezuela</p>
+            </div>
+          </div>
+
+          <div class="print-meta">
+            <strong id="repTituloPeriodo">INFORME EPIDEMIOLÓGICO TRIMESTRAL</strong>
+            <span id="repEmpresaCliente">Empresa(s): Todas las empresas registradas</span><br />
+            <span id="repRangoFechas">Período evaluado: Consolidado General</span><br />
+            <span id="repFechaEmision">Fecha de emisión: --/--/----</span>
+          </div>
+        </div>
+
+        <p style="font-size:0.81rem; text-align:justify; margin-bottom:10px; color:var(--gris-oscuro);">
+          En cumplimiento con lo establecido en el <strong>Artículo 56 de la LOPCYMAT</strong>, el <strong>Artículo 34 de su Reglamento Parcial</strong> y las Normas Técnicas <strong>NT-01-2008</strong> y <strong>NT-02-2008</strong> emanadas del Instituto Nacional de Prevención, Salud y Seguridad Laborales (<strong>INPSASEL</strong>), se presenta el consolidado estadístico de Vigilancia Epidemiológica Ocupacional correspondiente a la población trabajadora evaluada.
+        </p>
+
+        <div class="print-section-title">1. Resumen Ejecutivo de Evaluaciones y Morbilidad</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Indicador Epidemiológico</th>
+              <th>Valor / Cantidad</th>
+              <th>Referencia Normativa</th>
+            </tr>
+          </thead>
+          <tbody id="repTablaResumen"></tbody>
+        </table>
+
+        <div class="print-section-title">2. Distribución de Morbilidad por Sistema Afectado (CIE-10)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Categoría Diagnóstica CIE-10</th>
+              <th>N° Casos</th>
+              <th>% del Total</th>
+              <th>Días Reposo</th>
+            </tr>
+          </thead>
+          <tbody id="repTablaCie10"></tbody>
+        </table>
+
+        <div class="print-section-title">3. Indicadores Reactivos y Proactivos de Seguridad Industrial</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Índice Calculado</th>
+              <th>Resultado</th>
+              <th>Base de Cálculo (HHT)</th>
+            </tr>
+          </thead>
+          <tbody id="repTablaIndicadores"></tbody>
+        </table>
+
+        <div class="print-section-title">4. Relación de Eventos Notificables (AT / EO) y Restricciones Médicas</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Trabajador / C.I.</th>
+              <th>Cargo</th>
+              <th>Diagnóstico / Evento</th>
+              <th>Aptitud / Estatus INPSASEL</th>
+            </tr>
+          </thead>
+          <tbody id="repTablaEventos"></tbody>
+        </table>
+
+        <div class="signatures-grid">
+          <div class="signature-box">
+            <strong id="repFirmaMedico">Dr(a). Médico Especialista en Salud Ocupacional</strong><br />
+            Médico Ocupacional • Reg. MPPS / INPSASEL<br />
+            Firma y Sello
+          </div>
+          <div class="signature-box">
+            <strong id="repFirmaCoord">Lcdo. Esp. Emiluis R. Lárez Suárez</strong><br />
+            Coordinador de Salud Ocupacional y Seguridad Industrial<br />
+            Unidad SST Insularmed • Firma y Sello
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MÓDULO 5: CONFIGURACIÓN Y CONEXIÓN GOOGLE APPS SCRIPT
+         ========================================================= -->
+    <section id="panel-config" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Integración con Google Sheets (Google Apps Script Webhook)</h2>
+        </div>
+        <p style="font-size:0.86rem; color:var(--gris-texto); margin-bottom:14px;">
+          Configure la URL de implementación (Web App) de Google Apps Script para sincronizar automáticamente los registros del SVE con su hoja de cálculo centralizada en Google Drive.
+        </p>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>URL del Webhook (Google Apps Script Web App URL)</label>
+            <input type="url" id="webhookUrl" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="guardarConfigWebhook()">💾 Guardar Configuración</button>
+          <button class="btn btn-outline" onclick="probarConexionWebhook()">🔌 Probar Conexión</button>
+          <button class="btn btn-success" onclick="sincronizarConGoogleSheets()">☁️ Subir hacia Google Sheets (POST)</button>
+          <button class="btn btn-warning" onclick="descargarDesdeGoogleSheets()">📥 Descargar desde Google Sheets (GET)</button>
+          <button class="btn btn-danger" onclick="solicitarVaciarBase()">🗑️ Vaciar Base de Datos Local</button>
+        </div>
+
+        <div id="diagnosticoWebhookBox" style="margin-top:16px; padding:12px 14px; border-radius:8px; background:var(--gris-fondo); border:1px solid var(--gris-borde); font-size:0.83rem; display:none;">
+          <strong>Estado de Diagnóstico:</strong>
+          <div id="diagnosticoWebhookTexto" style="margin-top:4px; font-family:monospace; white-space:pre-wrap;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN ALERT/CONFIRM NATIVO) -->
+  <div id="customModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3 id="modalTitulo">Confirmar Acción</h3>
+      <p id="modalMensaje">¿Está seguro de continuar?</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="cerrarModal()">Cancelar</button>
+        <button id="modalBtnConfirmar" class="btn btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+       1. GESTIÓN DE LOGOS INSTITUCIONALES CON FALLBACK AUTOMÁTICO Y VARIANTES
+       ===================================================================== */
+    function configurarLogo(imgId, fallbackId) {
+      const img = document.getElementById(imgId);
+      const fallback = document.getElementById(fallbackId);
+      if (!img) return;
+
+      // Lista ampliada de posibles nombres/extensiones en la carpeta raíz
+      const candidatos = [
+        'logo_insularmed.png',
+        './logo_insularmed.png',
+        'Logo_Insularmed.png',
+        'LOGO_INSULARMED.PNG',
+        'logo_insularmed.png.png',
+        'logo_insularmed.jpg',
+        'logo_insularmed.jpeg',
+        'logo_insularmed.webp',
+        'logo.png',
+        'logo.jpg'
+      ];
+      let idx = 0;
+
+      function probarSiguiente() {
+        idx++;
+        if (idx < candidatos.length) {
+          img.src = candidatos[idx];
+        } else {
+          img.style.display = 'none';
+          if (fallback) fallback.style.display = 'inline-flex';
+        }
+      }
+
+      img.onload = function () {
+        img.style.display = 'block';
+        if (fallback) fallback.style.display = 'none';
+      };
+
+      img.onerror = probarSiguiente;
+
+      // Si el navegador ya intentó cargar la imagen antes de registrar el evento y falló:
+      if (img.complete && img.naturalWidth === 0) {
+        probarSiguiente();
+      }
+    }
+
+    configurarLogo('mainLogo', 'mainLogoFallback');
+    configurarLogo('printLogo', 'printLogoFallback');
+
+    /* =====================================================================
+       2. MODAL PERSONALIZADO Y NOTIFICACIONES TOAST
+       ===================================================================== */
+    let accionConfirmadaCallback = null;
+
+    function abrirModal(titulo, mensaje, callback) {
+      document.getElementById('modalTitulo').textContent = titulo;
+      document.getElementById('modalMensaje').textContent = mensaje;
+      accionConfirmadaCallback = callback;
+      document.getElementById('customModal').classList.add('show');
+    }
+
+    function cerrarModal() {
+      document.getElementById('customModal').classList.remove('show');
+      accionConfirmadaCallback = null;
+    }
+
+    document.getElementById('modalBtnConfirmar').addEventListener('click', () => {
+      if (typeof accionConfirmadaCallback === 'function') {
+        accionConfirmadaCallback();
+      }
+      cerrarModal();
+    });
+
+    function mostrarToast(mensaje) {
+      const toast = document.getElementById('toast');
+      toast.textContent = mensaje;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    /* =====================================================================
+       3. ESTADO Y PERSISTENCIA (LOCALSTORAGE)
+       ===================================================================== */
+    const STORAGE_KEY = 'insularmed_sve_db_v1';
+    const WEBHOOK_KEY = 'insularmed_sve_webhook_v1';
+
+    let registros = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let charts = {};
+
+    function guardarEnStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+    }
+
+    /* =====================================================================
+       4. NAVEGACIÓN ENTRE PESTAÑAS
+       ===================================================================== */
+    function cambiarTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btnElement) btnElement.classList.add('active');
+
+      if (tabId === 'panel-dashboard') actualizarDashboard();
+      if (tabId === 'panel-indicadores') calcularIndicadoresSST();
+      if (tabId === 'panel-reporte') actualizarReporteImprimible();
+    }
+
+    /* =====================================================================
+       5. ALERTA NORMATIVA INPSASEL (NT-02-2008)
+       ===================================================================== */
+    function verificarAlertaInpsasel() {
+      const clasificacion = document.getElementById('clasificacion').value;
+      const alertaBox = document.getElementById('alertaInpsasel');
+      const textoAlerta = document.getElementById('textoAlertaInpsasel');
+      const grupoEstatus = document.getElementById('grupoEstadoInpsasel');
+
+      if (clasificacion === 'Accidente de Trabajo') {
+        alertaBox.style.display = 'block';
+        grupoEstatus.style.display = 'flex';
+        textoAlerta.textContent =
+          'Todo Accidente de Trabajo debe ser informado al INPSASEL dentro de los sesenta (60) minutos siguientes a su ocurrencia (Notificación Inmediata) y declarado formalmente dentro de las veinticuatro (24) horas siguientes conforme a la NT-02-2008.';
+      } else if (clasificacion === 'Presunta Enfermedad Ocupacional') {
+        alertaBox.style.display = 'block';
+        grupoEstatus.style.display = 'flex';
+        textoAlerta.textContent =
+          'Toda sospecha de Enfermedad Ocupacional exige iniciar la Investigación de Origen de Enfermedad (NT-02-2008) y realizar la declaración formal ante INPSASEL dentro de las 24 horas posteriores al diagnóstico presuntivo.';
+      } else {
+        alertaBox.style.display = 'none';
+        grupoEstatus.style.display = 'none';
+        document.getElementById('estatusInpsasel').value = 'No Aplica';
+      }
+    }
+
+    /* =====================================================================
+       6. CRUD DE REGISTROS MÉDICOS Y EPIDEMIOLÓGICOS
+       ===================================================================== */
+    function guardarRegistro(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+
+      const nuevoRegistro = {
+        id: editId ? editId : 'SVE-' + Date.now(),
+        fecha: document.getElementById('fecha').value,
+        empresa: document.getElementById('empresa').value.trim(),
+        cedula: document.getElementById('cedula').value.trim().toUpperCase(),
+        nombre: document.getElementById('nombre').value.trim(),
+        edad: parseInt(document.getElementById('edad').value, 10),
+        sexo: document.getElementById('sexo').value,
+        cargo: document.getElementById('cargo').value.trim(),
+        departamento: document.getElementById('departamento').value.trim(),
+        antiguedad: document.getElementById('antiguedad').value.trim(),
+        tipoEvaluacion: document.getElementById('tipoEvaluacion').value,
+        categoriaCie10: document.getElementById('categoriaCie10').value,
+        diagnosticoDetalle: document.getElementById('diagnosticoDetalle').value.trim(),
+        clasificacion: document.getElementById('clasificacion').value,
+        aptitud: document.getElementById('aptitud').value,
+        diasReposo: parseInt(document.getElementById('diasReposo').value, 10) || 0,
+        estatusInpsasel: document.getElementById('estatusInpsasel').value,
+        observaciones: document.getElementById('observaciones').value.trim()
+      };
+
+      if (editId) {
+        const index = registros.findIndex(r => r.id === editId);
+        if (index !== -1) registros[index] = nuevoRegistro;
+        mostrarToast('✅ Registro actualizado correctamente');
+      } else {
+        registros.unshift(nuevoRegistro);
+        mostrarToast('✅ Nuevo registro guardado en el SVE');
+      }
+
+      guardarEnStorage();
+      resetearFormulario();
+      poblarFiltrosSelect();
+      actualizarTodo();
+    }
+
+    function editarRegistro(id) {
+      const r = registros.find(item => item.id === id);
+      if (!r) return;
+
+      document.getElementById('editId').value = r.id;
+      document.getElementById('formTitulo').textContent = 'Editando Registro: ' + r.nombre + ' (' + r.cedula + ')';
+      document.getElementById('fecha').value = r.fecha;
+      document.getElementById('empresa').value = r.empresa;
+      document.getElementById('cedula').value = r.cedula;
+      document.getElementById('nombre').value = r.nombre;
+      document.getElementById('edad').value = r.edad;
+      document.getElementById('sexo').value = r.sexo;
+      document.getElementById('cargo').value = r.cargo;
+      document.getElementById('departamento').value = r.departamento;
+      document.getElementById('antiguedad').value = r.antiguedad;
+      document.getElementById('tipoEvaluacion').value = r.tipoEvaluacion;
+      document.getElementById('categoriaCie10').value = r.categoriaCie10;
+      document.getElementById('diagnosticoDetalle').value = r.diagnosticoDetalle;
+      document.getElementById('clasificacion').value = r.clasificacion;
+      document.getElementById('aptitud').value = r.aptitud;
+      document.getElementById('diasReposo').value = r.diasReposo;
+      document.getElementById('estatusInpsasel').value = r.estatusInpsasel || 'No Aplica';
+      document.getElementById('observaciones').value = r.observaciones || '';
+
+      verificarAlertaInpsasel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function solicitarEliminarRegistro(id) {
+      abrirModal(
+        'Eliminar Registro Clínico',
+        '¿Está seguro de eliminar este registro del Sistema de Vigilancia Epidemiológica? Esta acción no se puede deshacer.',
+        () => {
+          registros = registros.filter(r => r.id !== id);
+          guardarEnStorage();
+          poblarFiltrosSelect();
+          actualizarTodo();
+          mostrarToast('🗑️ Registro eliminado');
+        }
+      );
+    }
+
+    function resetearFormulario() {
+      document.getElementById('formRegistro').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('formTitulo').textContent = 'Nuevo Registro de Vigilancia Epidemiológica y Consulta Ocupacional';
+      document.getElementById('fecha').valueAsDate = new Date();
+      verificarAlertaInpsasel();
+    }
+
+    /* =====================================================================
+       7. FILTRADO DINÁMICO Y RENDERIZADO DE TABLA
+       ===================================================================== */
+    function poblarFiltrosSelect() {
+      const selEmpresa = document.getElementById('filtroEmpresa');
+      const selDepto = document.getElementById('filtroDepto');
+      const empActual = selEmpresa.value;
+      const depActual = selDepto.value;
+
+      const empresas = [...new Set(registros.map(r => r.empresa))].sort();
+      const deptos = [...new Set(registros.map(r => r.departamento))].sort();
+
+      selEmpresa.innerHTML = '<option value="">Todas las empresas</option>' +
+        empresas.map(e => `<option value="${e}">${e}</option>`).join('');
+
+      selDepto.innerHTML = '<option value="">Todos los departamentos</option>' +
+        deptos.map(d => `<option value="${d}">${d}</option>`).join('');
+
+      selEmpresa.value = empActual;
+      selDepto.value = depActual;
+    }
+
+    function obtenerRegistrosFiltrados() {
+      const emp = document.getElementById('filtroEmpresa').value;
+      const dep = document.getElementById('filtroDepto').value;
+      const desde = document.getElementById('filtroDesde').value;
+      const hasta = document.getElementById('filtroHasta').value;
+
+      return registros.filter(r => {
+        if (emp && r.empresa !== emp) return false;
+        if (dep && r.departamento !== dep) return false;
+        if (desde && r.fecha < desde) return false;
+        if (hasta && r.fecha > hasta) return false;
+        return true;
+      });
+    }
+
+    function limpiarFiltros() {
+      document.getElementById('filtroEmpresa').value = '';
+      document.getElementById('filtroDepto').value = '';
+      document.getElementById('filtroDesde').value = '';
+      document.getElementById('filtroHasta').value = '';
+      actualizarTodo();
+    }
+
+    function renderizarTabla() {
+      const tbody = document.getElementById('tbodyRegistros');
+      const query = document.getElementById('buscadorTabla').value.toLowerCase().trim();
+
+      const filtrados = registros.filter(r => {
+        if (!query) return true;
+        return (
+          r.cedula.toLowerCase().includes(query) ||
+          r.nombre.toLowerCase().includes(query) ||
+          r.empresa.toLowerCase().includes(query) ||
+          r.diagnosticoDetalle.toLowerCase().includes(query) ||
+          r.categoriaCie10.toLowerCase().includes(query)
+        );
+      });
+
+      document.getElementById('contadorTabla').textContent = filtrados.length;
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:24px; color:var(--gris-texto);">No hay registros clínicos que coincidan. Use "Cargar Datos Demo (15)" o agregue un nuevo registro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(r => {
+        let badgeClasif = 'badge-azul';
+        if (r.clasificacion === 'Accidente de Trabajo') badgeClasif = 'badge-rojo';
+        if (r.clasificacion === 'Presunta Enfermedad Ocupacional') badgeClasif = 'badge-amarillo';
+
+        let badgeApt = 'badge-verde';
+        if (r.aptitud === 'Apto con restricciones') badgeApt = 'badge-amarillo';
+        if (r.aptitud === 'No Apto') badgeApt = 'badge-rojo';
+
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${r.fecha}</td>
+            <td><strong>${r.empresa}</strong></td>
+            <td><strong>${r.nombre}</strong><br><small style="color:var(--gris-texto);">${r.cedula}</small></td>
+            <td>${r.edad}a / ${r.sexo === 'Masculino' ? 'M' : 'F'}</td>
+            <td>${r.cargo}<br><small style="color:var(--gris-texto);">${r.departamento}</small></td>
+            <td>${r.tipoEvaluacion}</td>
+            <td><small style="color:var(--azul-primario); font-weight:600;">${r.categoriaCie10}</small><br>${r.diagnosticoDetalle}</td>
+            <td><span class="badge ${badgeClasif}">${r.clasificacion}</span></td>
+            <td><span class="badge ${badgeApt}">${r.aptitud}</span></td>
+            <td style="text-align:center; font-weight:700;">${r.diasReposo} d</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="editarRegistro('${r.id}')" title="Editar">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="solicitarEliminarRegistro('${r.id}')" title="Eliminar">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       8. DASHBOARD Y GRÁFICOS CON CHART.JS
+       ===================================================================== */
+    function actualizarDashboard() {
+      const data = obtenerRegistrosFiltrados();
+      const totalEval = data.length;
+      const unicos = new Set(data.map(r => r.cedula)).size;
+
+      const conPatologia = data.filter(r => !r.categoriaCie10.startsWith('Sano')).length;
+      const tasaMorbilidad = totalEval > 0 ? ((conPatologia / totalEval) * 100).toFixed(1) : '0.0';
+
+      const accidentes = data.filter(r => r.clasificacion === 'Accidente de Trabajo').length;
+      const enfOcupacionales = data.filter(r => r.clasificacion === 'Presunta Enfermedad Ocupacional').length;
+      const diasReposo = data.reduce((acc, r) => acc + (r.diasReposo || 0), 0);
+
+      const hht = parseFloat(document.getElementById('inputHHT').value) || 48000;
+      const absentismo = (((diasReposo * 8) / hht) * 100).toFixed(2);
+
+      document.getElementById('kpiTotalEval').textContent = totalEval;
+      document.getElementById('kpiTrabajadoresUnicos').textContent = `${unicos} trabajadores únicos evaluados`;
+      document.getElementById('kpiTasaMorbilidad').textContent = `${tasaMorbilidad}%`;
+      document.getElementById('kpiCasosPatologia').textContent = `${conPatologia} casos con diagnóstico clínico`;
+      document.getElementById('kpiAccidentes').textContent = accidentes;
+      document.getElementById('kpiEnfOcupacional').textContent = enfOcupacionales;
+      document.getElementById('kpiAbsentismo').textContent = `${absentismo}%`;
+      document.getElementById('kpiDiasReposo').textContent = `${diasReposo} días de reposo acumulados`;
+
+      renderizarGraficos(data);
+    }
+
+    function destruirGrafico(id) {
+      if (charts[id]) {
+        charts[id].destroy();
+      }
+    }
+
+    function renderizarGraficos(data) {
+      if (typeof Chart === 'undefined') {
+        console.warn('Esperando carga de la librería Chart.js...');
+        return;
+      }
+
+      // 1. Morbilidad por CIE-10
+      const conteoCie = {};
+      data.forEach(r => {
+        const nombreCorto = r.categoriaCie10.split(' (')[0];
+        conteoCie[nombreCorto] = (conteoCie[nombreCorto] || 0) + 1;
+      });
+
+      destruirGrafico('chartCie10');
+      charts['chartCie10'] = new Chart(document.getElementById('chartCie10'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(conteoCie),
+          datasets: [{
+            label: 'N° de Atenciones',
+            data: Object.values(conteoCie),
+            backgroundColor: '#0B5394',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: 'y',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 2. Grupo Etario y Sexo
+      const grupos = ['18-25', '26-35', '36-45', '46-55', '56+'];
+      const masc = [0, 0, 0, 0, 0];
+      const fem = [0, 0, 0, 0, 0];
+
+      data.forEach(r => {
+        let idx = 4;
+        if (r.edad <= 25) idx = 0;
+        else if (r.edad <= 35) idx = 1;
+        else if (r.edad <= 45) idx = 2;
+        else if (r.edad <= 55) idx = 3;
+
+        if (r.sexo === 'Masculino') masc[idx]++;
+        else fem[idx]++;
+      });
+
+      destruirGrafico('chartEdadSexo');
+      charts['chartEdadSexo'] = new Chart(document.getElementById('chartEdadSexo'), {
+        type: 'bar',
+        data: {
+          labels: grupos,
+          datasets: [
+            { label: 'Masculino', data: masc, backgroundColor: '#0B5394', borderRadius: 4 },
+            { label: 'Femenino', data: fem, backgroundColor: '#F9A825', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+
+      // 3. Tipo de Evaluación
+      const conteoEval = {};
+      data.forEach(r => {
+        conteoEval[r.tipoEvaluacion] = (conteoEval[r.tipoEvaluacion] || 0) + 1;
+      });
+
+      destruirGrafico('chartTipoEval');
+      charts['chartTipoEval'] = new Chart(document.getElementById('chartTipoEval'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(conteoEval),
+          datasets: [{
+            data: Object.values(conteoEval),
+            backgroundColor: ['#0B5394', '#2E7D32', '#F9A825', '#C62828', '#546E7A', '#1976D2', '#8E24AA']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right' } }
+        }
+      });
+
+      // 4. Tendencia Mensual de Días de Reposo
+      const porMes = {};
+      data.forEach(r => {
+        const mes = r.fecha ? r.fecha.substring(0, 7) : 'Sin fecha';
+        porMes[mes] = (porMes[mes] || 0) + (r.diasReposo || 0);
+      });
+      const mesesOrdenados = Object.keys(porMes).sort();
+
+      destruirGrafico('chartTendencia');
+      charts['chartTendencia'] = new Chart(document.getElementById('chartTendencia'), {
+        type: 'line',
+        data: {
+          labels: mesesOrdenados,
+          datasets: [{
+            label: 'Días de Reposo Médico',
+            data: mesesOrdenados.map(m => porMes[m]),
+            borderColor: '#C62828',
+            backgroundColor: 'rgba(198, 40, 40, 0.12)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    }
+
+    /* =====================================================================
+       9. CÁLCULO DE INDICADORES REACTIVOS Y PROACTIVOS
+       ===================================================================== */
+    function calcularIndicadoresSST() {
+      const data = obtenerRegistrosFiltrados();
+      const hht = parseFloat(document.getElementById('inputHHT').value) || 1;
+      const actEjec = parseFloat(document.getElementById('inputActEjecutadas').value) || 0;
+      const actProg = parseFloat(document.getElementById('inputActProgramadas').value) || 1;
+
+      const accidentesTotales = data.filter(r => r.clasificacion === 'Accidente de Trabajo');
+      const accidentesConReposo = accidentesTotales.filter(r => r.diasReposo > 0);
+      const diasPerdidosAT = accidentesTotales.reduce((acc, r) => acc + (r.diasReposo || 0), 0);
+      const diasReposoTotal = data.reduce((acc, r) => acc + (r.diasReposo || 0), 0);
+
+      const ifb = ((accidentesTotales.length * 1000000) / hht).toFixed(2);
+      const ifn = ((accidentesConReposo.length * 1000000) / hht).toFixed(2);
+      const is = ((diasPerdidosAT * 1000000) / hht).toFixed(2);
+      const ia = (((diasReposoTotal * 8) / hht) * 100).toFixed(2);
+      const proactivo = ((actEjec / actProg) * 100).toFixed(1);
+
+      document.getElementById('valIFB').textContent = ifb;
+      document.getElementById('valIFN').textContent = ifn;
+      document.getElementById('valIS').textContent = is;
+      document.getElementById('valIA').textContent = ia + '%';
+      document.getElementById('valProactivo').textContent = proactivo + '%';
+
+      return { ifb, ifn, is, ia, proactivo, hht };
+    }
+
+    /* =====================================================================
+       10. REPORTE OFICIAL IMPRIMIBLE (TAMAÑO CARTA)
+       ===================================================================== */
+    function actualizarReporteImprimible() {
+      const data = obtenerRegistrosFiltrados();
+      const ind = calcularIndicadoresSST();
+
+      const periodo = document.getElementById('selectPeriodoReporte').value;
+      const empFiltro = document.getElementById('filtroEmpresa').value || 'Todas las empresas registradas';
+      const desde = document.getElementById('filtroDesde').value;
+      const hasta = document.getElementById('filtroHasta').value;
+      const rangoTexto = (desde || hasta) ? `${desde || 'Inicio'} al ${hasta || 'Actualidad'}` : 'Consolidado General';
+
+      document.getElementById('repTituloPeriodo').textContent = periodo;
+      document.getElementById('repEmpresaCliente').textContent = 'Empresa(s): ' + empFiltro;
+      document.getElementById('repRangoFechas').textContent = 'Período evaluado: ' + rangoTexto;
+      document.getElementById('repFechaEmision').textContent = 'Fecha de emisión: ' + new Date().toLocaleDateString('es-VE');
+
+      document.getElementById('repFirmaMedico').textContent = document.getElementById('inputMedicoNombre').value;
+      document.getElementById('repFirmaCoord').textContent = document.getElementById('inputCoordNombre').value;
+
+      const totalEval = data.length;
+      const conPatologia = data.filter(r => !r.categoriaCie10.startsWith('Sano')).length;
+      const aptos = data.filter(r => r.aptitud === 'Apto').length;
+      const restricciones = data.filter(r => r.aptitud === 'Apto con restricciones').length;
+      const noAptos = data.filter(r => r.aptitud === 'No Apto').length;
+      const atCount = data.filter(r => r.clasificacion === 'Accidente de Trabajo').length;
+      const eoCount = data.filter(r => r.clasificacion === 'Presunta Enfermedad Ocupacional').length;
+      const diasReposo = data.reduce((acc, r) => acc + (r.diasReposo || 0), 0);
+
+      document.getElementById('repTablaResumen').innerHTML = `
+        <tr><td>Total de Evaluaciones Médicas Realizadas</td><td><strong>${totalEval}</strong></td><td>Art. 27 Reglamento Parcial LOPCYMAT</td></tr>
+        <tr><td>Trabajadores Aptos / Con Restricciones / No Aptos</td><td><strong>${aptos}</strong> Aptos | <strong>${restricciones}</strong> Restricciones | <strong>${noAptos}</strong> No Aptos</td><td>Vigilancia Médica Preventiva</td></tr>
+        <tr><td>Casos de Morbilidad General Detectados</td><td><strong>${conPatologia}</strong> (${totalEval > 0 ? ((conPatologia/totalEval)*100).toFixed(1) : 0}%)</td><td>Art. 34 Reglamento Parcial LOPCYMAT</td></tr>
+        <tr><td>Accidentes de Trabajo (AT) / Presuntas Enf. Ocupacionales (EO)</td><td><strong>${atCount} AT</strong> | <strong>${eoCount} EO</strong></td><td>Norma Técnica INPSASEL NT-02-2008</td></tr>
+        <tr><td>Total Días de Reposo Médico Acumulados</td><td><strong>${diasReposo} días</strong></td><td>Control de Absentismo Laboral</td></tr>
+      `;
+
+      // Tabla CIE-10
+      const mapaCie = {};
+      data.forEach(r => {
+        if (!mapaCie[r.categoriaCie10]) mapaCie[r.categoriaCie10] = { casos: 0, dias: 0 };
+        mapaCie[r.categoriaCie10].casos++;
+        mapaCie[r.categoriaCie10].dias += (r.diasReposo || 0);
+      });
+
+      const filasCie = Object.entries(mapaCie).map(([cat, info]) => {
+        const pct = totalEval > 0 ? ((info.casos / totalEval) * 100).toFixed(1) : '0.0';
+        return `<tr><td>${cat}</td><td>${info.casos}</td><td>${pct}%</td><td>${info.dias}</td></tr>`;
+      }).join('');
+      document.getElementById('repTablaCie10').innerHTML = filasCie || '<tr><td colspan="4">Sin datos registrados</td></tr>';
+
+      // Tabla Indicadores
+      document.getElementById('repTablaIndicadores').innerHTML = `
+        <tr><td>Índice de Frecuencia Bruta (IFB)</td><td><strong>${ind.ifb}</strong></td><td>${ind.hht.toLocaleString('es-VE')} HHT</td></tr>
+        <tr><td>Índice de Frecuencia Neta (IFN)</td><td><strong>${ind.ifn}</strong></td><td>${ind.hht.toLocaleString('es-VE')} HHT</td></tr>
+        <tr><td>Índice de Severidad (IS)</td><td><strong>${ind.is}</strong></td><td>${ind.hht.toLocaleString('es-VE')} HHT</td></tr>
+        <tr><td>Índice de Absentismo Laboral (IA)</td><td><strong>${ind.ia}%</strong></td><td>${ind.hht.toLocaleString('es-VE')} HHT</td></tr>
+        <tr><td>Cumplimiento Programa Seguridad y Salud (PSST)</td><td><strong>${ind.proactivo}%</strong></td><td>Norma Técnica NT-01-2008</td></tr>
+      `;
+
+      // Eventos relevantes
+      const eventos = data.filter(r => r.clasificacion !== 'Patología Común / Control Sano' || r.aptitud !== 'Apto');
+      document.getElementById('repTablaEventos').innerHTML = eventos.length > 0
+        ? eventos.map(e => `
+            <tr>
+              <td>${e.fecha}</td>
+              <td>${e.nombre} (${e.cedula})</td>
+              <td>${e.cargo}</td>
+              <td>${e.diagnosticoDetalle} [${e.clasificacion}]</td>
+              <td>${e.aptitud} • ${e.estatusInpsasel}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5">No se registran accidentes de trabajo, enfermedades ocupacionales ni restricciones en el período seleccionado.</td></tr>';
+    }
+
+    function actualizarTodo() {
+      renderizarTabla();
+      actualizarDashboard();
+      calcularIndicadoresSST();
+      actualizarReporteImprimible();
+    }
+
+    /* =====================================================================
+       11. EXPORTACIÓN (EXCEL .XLSX / JSON), IMPORTACIÓN Y GOOGLE APPS SCRIPT
+       ===================================================================== */
+    function exportarExcel() {
+      if (typeof XLSX === 'undefined') {
+        mostrarToast('⚠️ La librería Excel aún se está cargando, intente en un segundo');
+        return;
+      }
+      if (registros.length === 0) {
+        mostrarToast('⚠️ No hay registros para exportar');
+        return;
+      }
+      const filas = registros.map(r => ({
+        'ID Registro': r.id,
+        'Fecha': r.fecha,
+        'Empresa Cliente': r.empresa,
+        'Cédula': r.cedula,
+        'Nombre y Apellido': r.nombre,
+        'Edad': r.edad,
+        'Sexo': r.sexo,
+        'Cargo': r.cargo,
+        'Departamento': r.departamento,
+        'Antigüedad': r.antiguedad,
+        'Tipo Evaluación': r.tipoEvaluacion,
+        'Categoría CIE-10': r.categoriaCie10,
+        'Diagnóstico Específico': r.diagnosticoDetalle,
+        'Clasificación Epidemiológica': r.clasificacion,
+        'Condición Aptitud': r.aptitud,
+        'Días Reposo': r.diasReposo,
+        'Estatus INPSASEL': r.estatusInpsasel,
+        'Observaciones': r.observaciones
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(filas);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Vigilancia_Epidemiologica');
+      XLSX.writeFile(wb, `SVE_Insularmed_${new Date().toISOString().slice(0,10)}.xlsx`);
+      mostrarToast('📊 Archivo Excel (.xlsx) descargado');
+    }
+
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify(registros, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Respaldo_SVE_Insularmed_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('💾 Respaldo JSON descargado');
+    }
+
+    function importarJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data)) {
+            registros = data;
+            guardarEnStorage();
+            poblarFiltrosSelect();
+            actualizarTodo();
+            mostrarToast(`✅ ${data.length} registros importados correctamente`);
+          } else {
+            mostrarToast('❌ Formato de archivo JSON inválido');
+          }
+        } catch (err) {
+          mostrarToast('❌ Error al leer el archivo JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function guardarConfigWebhook() {
+      const url = document.getElementById('webhookUrl').value.trim();
+      localStorage.setItem(WEBHOOK_KEY, url);
+      mostrarToast('⚙️ URL de Google Apps Script guardada');
+    }
+
+    function mostrarDiagnosticoWebhook(mensaje, esError = false) {
+      const box = document.getElementById('diagnosticoWebhookBox');
+      const txt = document.getElementById('diagnosticoWebhookTexto');
+      box.style.display = 'block';
+      box.style.borderColor = esError ? 'var(--rojo-alerta)' : 'var(--verde-apto)';
+      box.style.backgroundColor = esError ? 'var(--rojo-claro)' : 'var(--verde-claro)';
+      txt.style.color = esError ? 'var(--rojo-alerta)' : 'var(--verde-apto)';
+      txt.textContent = mensaje;
+    }
+
+    async function probarConexionWebhook() {
+      const url = (localStorage.getItem(WEBHOOK_KEY) || document.getElementById('webhookUrl').value).trim();
+      if (!url || !url.includes('/exec')) {
+        mostrarDiagnosticoWebhook('❌ URL inválida. Debe terminar en "/exec" (Ejemplo: https://script.google.com/macros/s/.../exec)', true);
+        return;
+      }
+      mostrarDiagnosticoWebhook('⏳ Probando comunicación con Google Apps Script...', false);
+      try {
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const texto = await res.text();
+        if (texto.trim().startsWith('<')) {
+          mostrarDiagnosticoWebhook(
+            '❌ Google devolvió una página HTML de inicio de sesión.\nCausa: Al implementar en Apps Script, "Quién tiene acceso" NO está configurado como "Cualquier persona" (Anyone).',
+            true
+          );
+          return;
+        }
+        const json = JSON.parse(texto);
+        if (json.status === 'ok') {
+          mostrarDiagnosticoWebhook(`✅ ¡Conexión exitosa! El script respondió correctamente. Registros actuales en Google Sheets: ${json.registros.length}`, false);
+        } else {
+          mostrarDiagnosticoWebhook('⚠️ El script respondió con error interno: ' + (json.mensaje || texto), true);
+        }
+      } catch (err) {
+        mostrarDiagnosticoWebhook(
+          '❌ Error de red o CORS: ' + err.message + '\nVerifica que la URL sea correcta y que tengas conexión a internet.',
+          true
+        );
+      }
+    }
+
+    async function sincronizarConGoogleSheets() {
+      const url = (localStorage.getItem(WEBHOOK_KEY) || document.getElementById('webhookUrl').value).trim();
+      if (!url) {
+        mostrarToast('⚠️ Configure primero la URL del Web App de Google Apps Script');
+        return;
+      }
+      try {
+        mostrarToast('☁️ Enviando datos a Google Sheets...');
+        mostrarDiagnosticoWebhook('⏳ Subiendo ' + registros.length + ' registros a Google Sheets...', false);
+
+        // Uso de text/plain evita el bloqueo CORS preflight y permite leer la confirmación real
+        const response = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            origen: 'SVE_Insularmed',
+            fechaSincronizacion: new Date().toISOString(),
+            totalRegistros: registros.length,
+            registros: registros
+          })
+        });
+
+        const texto = await response.text();
+        if (texto.trim().startsWith('<')) {
+          mostrarDiagnosticoWebhook('❌ Error de permisos en Apps Script: Asegúrate de desplegar como "Cualquier persona" (Anyone).', true);
+          return;
+        }
+        const result = JSON.parse(texto);
+        if (result.status === 'ok') {
+          mostrarToast(`✅ ${result.procesados} registros sincronizados en Google Sheets`);
+          mostrarDiagnosticoWebhook(`✅ Subida completada con éxito (${result.procesados} registros procesados en la pestaña "Registros_SVE").`, false);
+        } else {
+          mostrarDiagnosticoWebhook('❌ Error en Apps Script: ' + result.mensaje, true);
+        }
+      } catch (error) {
+        mostrarToast('❌ Error de conexión con el Webhook');
+        mostrarDiagnosticoWebhook('❌ Error al subir datos: ' + error.message, true);
+      }
+    }
+
+    async function descargarDesdeGoogleSheets() {
+      const url = (localStorage.getItem(WEBHOOK_KEY) || document.getElementById('webhookUrl').value).trim();
+      if (!url) {
+        mostrarToast('⚠️ Configure primero la URL del Web App de Google Apps Script');
+        return;
+      }
+      try {
+        mostrarToast('📥 Descargando registros desde Google Sheets...');
+        mostrarDiagnosticoWebhook('⏳ Consultando registros en Google Sheets...', false);
+
+        const response = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const texto = await response.text();
+
+        if (texto.trim().startsWith('<')) {
+          mostrarDiagnosticoWebhook('❌ Google bloqueó la lectura porque el Web App no es público ("Cualquier persona"). Revisa el Paso 3.', true);
+          return;
+        }
+
+        const result = JSON.parse(texto);
+
+        if (result.status === 'ok' && Array.isArray(result.registros)) {
+          const mapaExistentes = new Map(registros.map(r => [r.id, r]));
+          result.registros.forEach(regNube => {
+            mapaExistentes.set(regNube.id, regNube);
+          });
+
+          registros = Array.from(mapaExistentes.values());
+          guardarEnStorage();
+          poblarFiltrosSelect();
+          actualizarTodo();
+          mostrarToast(`✅ Sincronización completada (${result.registros.length} registros leídos)`);
+          mostrarDiagnosticoWebhook(`✅ Descarga exitosa: Se leyeron ${result.registros.length} registros desde Google Sheets.`, false);
+        } else {
+          mostrarToast('❌ Error al leer registros desde Google Sheets');
+          mostrarDiagnosticoWebhook('❌ Respuesta inesperada: ' + (result.mensaje || texto), true);
+        }
+      } catch (error) {
+        mostrarToast('❌ Error de red al conectar con Google Sheets');
+        mostrarDiagnosticoWebhook('❌ Error de red/CORS al descargar: ' + error.message, true);
+      }
+    }
+
+    async function descargarDesdeGoogleSheets() {
+      const url = localStorage.getItem(WEBHOOK_KEY) || document.getElementById('webhookUrl').value.trim();
+      if (!url) {
+        mostrarToast('⚠️ Configure primero la URL del Web App de Google Apps Script');
+        return;
+      }
+      try {
+        mostrarToast('📥 Descargando registros desde Google Sheets...');
+        const response = await fetch(url);
+        const result = await response.json();
+
+        if (result.status === 'ok' && Array.isArray(result.registros)) {
+          const mapaExistentes = new Map(registros.map(r => [r.id, r]));
+          result.registros.forEach(regNube => {
+            mapaExistentes.set(regNube.id, regNube);
+          });
+
+          registros = Array.from(mapaExistentes.values());
+          guardarEnStorage();
+          poblarFiltrosSelect();
+          actualizarTodo();
+          mostrarToast(`✅ Sincronización completada (${result.registros.length} registros leídos)`);
+        } else {
+          mostrarToast('❌ Error al leer registros desde Google Sheets');
+        }
+      } catch (error) {
+        mostrarToast('❌ Error de red al conectar con Google Sheets');
+      }
+    }
+
+    function solicitarVaciarBase() {
+      abrirModal(
+        'Vaciar Base de Datos Local',
+        '¿Desea eliminar TODOS los registros almacenados localmente? Se recomienda exportar un respaldo JSON o Excel antes de continuar.',
+        () => {
+          registros = [];
+          guardarEnStorage();
+          poblarFiltrosSelect();
+          actualizarTodo();
+          mostrarToast('🗑️ Base de datos vaciada');
+        }
+      );
+    }
+
+    /* =====================================================================
+       12. CARGA DE 15 DATOS DE DEMOSTRACIÓN REALISTAS
+       ===================================================================== */
+    function cargarDatosDemo(mostrarNotificacion = true) {
+      const demo = [
+        { id: 'DEMO-01', fecha: '2026-10-05', empresa: 'Hotel Margarita Village', cedula: 'V-16482910', nombre: 'María Gabriela Rojas', edad: 38, sexo: 'Femenino', cargo: 'Camarera de Piso', departamento: 'Ama de Llaves', antiguedad: '4 años', tipoEvaluacion: 'Periódica', categoriaCie10: 'Trastornos Musculoesqueléticos (M00-M99)', diagnosticoDetalle: 'Lumbalgia mecánica sin ciática (M54.5)', clasificacion: 'Presunta Enfermedad Ocupacional', aptitud: 'Apto con restricciones', diasReposo: 3, estatusInpsasel: 'Declaración Formal (24 horas) Realizada', observaciones: 'Evitar levantamiento manual de cargas superiores a 10 kg. Evaluación ergonómica de puesto.' },
+        { id: 'DEMO-02', fecha: '2026-10-09', empresa: 'Sundance AirLines', cedula: 'V-19845123', nombre: 'José Gregorio Salazar', edad: 31, sexo: 'Masculino', cargo: 'Técnico Aeronáutico', departamento: 'Mantenimiento', antiguedad: '3 años', tipoEvaluacion: 'Periódica', categoriaCie10: 'Auditivos / Oído (H60-H95)', diagnosticoDetalle: 'Hipoacusia neurosensorial leve bilateral (H90.3)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto con restricciones', diasReposo: 0, estatusInpsasel: 'No Aplica', observaciones: 'Uso obligatorio de doble protección auditiva en rampa.' },
+        { id: 'DEMO-03', fecha: '2026-10-14', empresa: 'Hotel Ikin Margarita', cedula: 'V-22671890', nombre: 'Luis Fernando Marcano', edad: 27, sexo: 'Masculino', cargo: 'Auxiliar de Cocina', departamento: 'Alimentos y Bebidas', antiguedad: '1 año', tipoEvaluacion: 'Atención Médica Primaria / Morbilidad común', categoriaCie10: 'Traumatismos / Lesiones Externas (S00-T98)', diagnosticoDetalle: 'Herida cortante superficial en mano izquierda (S61.0)', clasificacion: 'Accidente de Trabajo', aptitud: 'Apto con restricciones', diasReposo: 4, estatusInpsasel: 'Notificación Inmediata (60 min) Realizada', observaciones: 'Sutura simple realizada. Reposo médico por 4 días y reentrenamiento en uso de guante anticorte.' },
+        { id: 'DEMO-04', fecha: '2026-10-19', empresa: 'Maitana Garden', cedula: 'V-25901345', nombre: 'Valeria Sofía Hernández', edad: 24, sexo: 'Femenino', cargo: 'Recepcionista', departamento: 'Recepción', antiguedad: 'Nuevo ingreso', tipoEvaluacion: 'Pre-empleo', categoriaCie10: 'Sano / Sin Patología Aparente (Z00)', diagnosticoDetalle: 'Examen médico pre-empleo sin hallazgos patológicos (Z00.0)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto', diasReposo: 0, estatusInpsasel: 'No Aplica', observaciones: 'Apta para el cargo sin limitaciones.' },
+        { id: 'DEMO-05', fecha: '2026-10-25', empresa: 'L&L Tours', cedula: 'V-14920384', nombre: 'Carlos Alberto Jiménez', edad: 44, sexo: 'Masculino', cargo: 'Conductor de Transporte Turístico', departamento: 'Operaciones', antiguedad: '6 años', tipoEvaluacion: 'Periódica', categoriaCie10: 'Sistema Cardiovascular (I00-I99)', diagnosticoDetalle: 'Hipertensión arterial esencial controlada (I10)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto', diasReposo: 0, estatusInpsasel: 'No Aplica', observaciones: 'Control tensional cada 3 meses. Cumple tratamiento farmacológico.' },
+        { id: 'DEMO-06', fecha: '2026-11-02', empresa: 'Hotel Margarita Village', cedula: 'V-18334901', nombre: 'Ana Karina Vásquez', edad: 35, sexo: 'Femenino', cargo: 'Analista Administrativo', departamento: 'Administración', antiguedad: '5 años', tipoEvaluacion: 'Atención Médica Primaria / Morbilidad común', categoriaCie10: 'Trastornos Musculoesqueléticos (M00-M99)', diagnosticoDetalle: 'Síndrome del túnel carpiano derecho leve (G56.0 / M79)', clasificacion: 'Presunta Enfermedad Ocupacional', aptitud: 'Apto con restricciones', diasReposo: 2, estatusInpsasel: 'Declaración Formal (24 horas) Realizada', observaciones: 'Aplicar metodología ROSA en estación PVD. Pausas activas cada 2 horas.' },
+        { id: 'DEMO-07', fecha: '2026-11-06', empresa: 'Sundance AirLines', cedula: 'V-20784112', nombre: 'Alejandro José Fermín', edad: 30, sexo: 'Masculino', cargo: 'Despachador de Vuelo', departamento: 'Operaciones Aéreas', antiguedad: '2 años', tipoEvaluacion: 'Post-vacacional', categoriaCie10: 'Sano / Sin Patología Aparente (Z00)', diagnosticoDetalle: 'Control post-vacacional satisfactorio (Z00.0)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto', diasReposo: 0, estatusInpsasel: 'No Aplica', observaciones: 'Sin novedades clínicas.' },
+        { id: 'DEMO-08', fecha: '2026-11-11', empresa: 'Hotel Ikin Margarita', cedula: 'V-15209874', nombre: 'Rafael Enrique Gómez', edad: 42, sexo: 'Masculino', cargo: 'Operador de Piscinas', departamento: 'Mantenimiento', antiguedad: '7 años', tipoEvaluacion: 'Atención Médica Primaria / Morbilidad común', categoriaCie10: 'Dermatológicos (L00-L99)', diagnosticoDetalle: 'Dermatitis de contacto irritativa por agentes químicos (L24.2)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto con restricciones', diasReposo: 2, estatusInpsasel: 'No Aplica', observaciones: 'Reforzar uso de guantes de nitrilo largos y gafas protectoras al manipular cloro.' },
+        { id: 'DEMO-09', fecha: '2026-11-15', empresa: 'Hotel Margarita Village', cedula: 'V-24112987', nombre: 'Daniela del Valle Ortiz', edad: 26, sexo: 'Femenino', cargo: 'Mesonera', departamento: 'Alimentos y Bebidas', antiguedad: '1 año', tipoEvaluacion: 'Atención Médica Primaria / Morbilidad común', categoriaCie10: 'Sistema Respiratorio (J00-J99)', diagnosticoDetalle: 'Rinofaringitis aguda viral (J00)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto', diasReposo: 2, estatusInpsasel: 'No Aplica', observaciones: 'Tratamiento sintomático y reposo domiciliario de 48 horas.' },
+        { id: 'DEMO-10', fecha: '2026-11-19', empresa: 'Maitana Garden', cedula: 'V-13887451', nombre: 'Pedro Manuel Castillo', edad: 49, sexo: 'Masculino', cargo: 'Jardinero', departamento: 'Áreas Verdes', antiguedad: '8 años', tipoEvaluacion: 'Reintegro', categoriaCie10: 'Trastornos Musculoesqueléticos (M00-M99)', diagnosticoDetalle: 'Post-operatorio hernia inguinal derecha resuelta (K40.9)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto con restricciones', diasReposo: 0, estatusInpsasel: 'No Aplica', observaciones: 'Reintegro laboral progresivo. Prohibido levantar peso > 15 kg por 30 días.' },
+        { id: 'DEMO-11', fecha: '2026-11-23', empresa: 'L&L Tours', cedula: 'V-21567009', nombre: 'Stefany Paola Rodríguez', edad: 29, sexo: 'Femenino', cargo: 'Ejecutiva de Ventas', departamento: 'Comercial', antiguedad: '2 años', tipoEvaluacion: 'Atención Médica Primaria / Morbilidad común', categoriaCie10: 'Salud Mental / Psicosocial (F00-F99)', diagnosticoDetalle: 'Reacción al estrés agudo / Fatiga laboral (F43.0)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto', diasReposo: 1, estatusInpsasel: 'No Aplica', observaciones: 'Orientación psicosocial y organización de carga laboral.' },
+        { id: 'DEMO-12', fecha: '2026-11-27', empresa: 'Hotel Margarita Village', cedula: 'V-17654329', nombre: 'Héctor Luis Caraballo', edad: 37, sexo: 'Masculino', cargo: 'Almacenista', departamento: 'Almacén', antiguedad: '4 años', tipoEvaluacion: 'Atención Médica Primaria / Morbilidad común', categoriaCie10: 'Traumatismos / Lesiones Externas (S00-T98)', diagnosticoDetalle: 'Esguince de tobillo derecho grado I por caída al mismo nivel (S93.4)', clasificacion: 'Accidente de Trabajo', aptitud: 'No Apto', diasReposo: 7, estatusInpsasel: 'Declaración Formal (24 horas) Realizada', observaciones: 'Inmovilización funcional y reposo absoluto por 7 días. Revisión de orden y limpieza en pasillo de almacén.' },
+        { id: 'DEMO-13', fecha: '2026-11-30', empresa: 'Sundance AirLines', cedula: 'V-23445890', nombre: 'Oriana Beatriz Millán', edad: 28, sexo: 'Femenino', cargo: 'Tripulante de Cabina', departamento: 'Operaciones Aéreas', antiguedad: '3 años', tipoEvaluacion: 'Pre-vacacional', categoriaCie10: 'Sano / Sin Patología Aparente (Z00)', diagnosticoDetalle: 'Evaluación pre-vacacional sin alteraciones (Z00.0)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto', diasReposo: 0, estatusInpsasel: 'No Aplica', observaciones: 'Apta para disfrute de período vacacional.' },
+        { id: 'DEMO-14', fecha: '2026-12-02', empresa: 'Hotel Ikin Margarita', cedula: 'V-19002341', nombre: 'Jesús Alberto Mata', edad: 33, sexo: 'Masculino', cargo: 'Bartender', departamento: 'Alimentos y Bebidas', antiguedad: '2 años', tipoEvaluacion: 'Atención Médica Primaria / Morbilidad común', categoriaCie10: 'Gastrointestinales (K00-K93)', diagnosticoDetalle: 'Gastroenteritis aguda infecciosa (A09 / K52)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto', diasReposo: 2, estatusInpsasel: 'No Aplica', observaciones: 'Hidratación oral y reposo médico de 48 horas antes de manipular alimentos.' },
+        { id: 'DEMO-15', fecha: '2026-12-04', empresa: 'Maitana Garden', cedula: 'V-16009812', nombre: 'Norelys del Carmen Silva', edad: 40, sexo: 'Femenino', cargo: 'Supervisora de Limpieza', departamento: 'Ama de Llaves', antiguedad: '5 años', tipoEvaluacion: 'Post-empleo (Egreso)', categoriaCie10: 'Visuales / Ojo (H00-H59)', diagnosticoDetalle: 'Presbicia corregida con lentes (H52.4)', clasificacion: 'Patología Común / Control Sano', aptitud: 'Apto', diasReposo: 0, estatusInpsasel: 'No Aplica', observaciones: 'Evaluación de egreso conforme al Art. 27 del Reglamento Parcial de la LOPCYMAT.' }
+      ];
+
+      registros = demo;
+      guardarEnStorage();
+      poblarFiltrosSelect();
+      actualizarTodo();
+      if (mostrarNotificacion) {
+        mostrarToast('⚡ 15 registros de demostración cargados correctamente');
+      }
+    }
+
+    /* =====================================================================
+       INICIALIZACIÓN AL CARGAR LA VENTANA COMPLETA (INCLUYENDO SCRIPTS CDN)
+       ===================================================================== */
+    function inicializarAplicacion() {
+      document.getElementById('fecha').valueAsDate = new Date();
+      const savedWebhook = localStorage.getItem(WEBHOOK_KEY);
+      if (savedWebhook) document.getElementById('webhookUrl').value = savedWebhook;
+
+      // Precarga automática de datos de demostración si la base está vacía para vista previa inmediata
+      if (registros.length === 0) {
+        cargarDatosDemo(false);
+      } else {
+        poblarFiltrosSelect();
+        actualizarTodo();
+      }
+    }
+
+    window.addEventListener('load', () => {
+      if (typeof Chart === 'undefined') {
+        const fallbackScript = document.createElement('script');
+        fallbackScript.src = 'https://unpkg.com/chart.js@4.4.1/dist/chart.umd.min.js';
+        fallbackScript.onload = inicializarAplicacion;
+        fallbackScript.onerror = inicializarAplicacion;
+        document.head.appendChild(fallbackScript);
+      } else {
+        inicializarAplicacion();
+      }
+    });
+  </script>
+</body>
+</html>
